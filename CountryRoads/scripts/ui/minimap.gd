@@ -42,7 +42,11 @@ func _draw() -> void:
 			draw_circle(mp, 7.0 if not show_labels else 10.0, Color(1.0, 0.8, 0.15))
 			draw_arc(mp, 10.0 if not show_labels else 14.0, 0, TAU, 24, Color(1, 0.8, 0.15, 0.7), 2.0)
 
-		var player: Node3D = world.walker if world.on_foot and world.walker != null else world.player_vehicle
+		var player: Node3D = null
+		if world.on_foot and world.walker != null:
+			player = world.walker
+		else:
+			player = world.player_vehicle
 		if player != null and is_instance_valid(player):
 			var pp := _world_to_map(Vector2(player.global_position.x, player.global_position.z), center, scale_px)
 			var fwd := -player.global_transform.basis.z

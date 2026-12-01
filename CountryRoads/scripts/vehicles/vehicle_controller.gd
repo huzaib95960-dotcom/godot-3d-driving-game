@@ -112,7 +112,7 @@ func _update_steering(steer_input: float, delta: float) -> void:
 	steering = _steer_current
 
 
-func _update_drive(throttle: float, brake: float, handbrake: bool, delta: float) -> void:
+func _update_drive(throttle: float, brake_in: float, handbrake: bool, _delta: float) -> void:
 	var damage_factor := clampf(1.0 - damage * 0.4, 0.6, 1.0)
 	var max_speed: float = def.max_speed_kmh * damage_factor
 	var has_fuel := fuel > 0.0
@@ -126,11 +126,11 @@ func _update_drive(throttle: float, brake: float, handbrake: bool, delta: float)
 			var speed_frac := clampf(speed_kmh / max_speed, 0.0, 1.0)
 			var falloff := 1.0 - speed_frac * speed_frac
 			force = def.engine_force * throttle * maxf(falloff, 0.12) * damage_factor
-	elif brake > 0.0:
+	elif brake_in > 0.0:
 		if _signed_speed > 1.0:
-			brake_force = def.brake_force * brake
+			brake_force = def.brake_force * brake_in
 		elif has_fuel and _signed_speed > -max_speed * 0.3:
-			force = -def.engine_force * 0.55 * brake * damage_factor
+			force = -def.engine_force * 0.55 * brake_in * damage_factor
 
 	if handbrake:
 		brake_force = maxf(brake_force, def.brake_force * 1.4)
@@ -218,7 +218,7 @@ func _update_engine_audio(_delta: float, throttle: float, running: bool) -> void
 	_engine_player.volume_db = -14.0 + rev * 6.0 + throttle * 3.0
 
 
-func _on_body_entered(other: Node) -> void:
+func _on_body_entered(_other: Node) -> void:
 	var impact := linear_velocity.length()
 	if impact < 3.0:
 		return

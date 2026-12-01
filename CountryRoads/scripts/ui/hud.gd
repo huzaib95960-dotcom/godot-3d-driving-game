@@ -114,17 +114,17 @@ func _touch_button(text: String, size: Vector2, font_size: int, on_down: Callabl
 	return b
 
 
-func _panel_at(anchor_x: float, anchor_y: float, offset: Vector2, size: Vector2) -> PanelContainer:
+func _panel_at(anchor_x: float, anchor_y: float, off: Vector2, size: Vector2) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", _panel_style)
 	p.anchor_left = anchor_x
 	p.anchor_right = anchor_x
 	p.anchor_top = anchor_y
 	p.anchor_bottom = anchor_y
-	p.offset_left = offset.x
-	p.offset_top = offset.y
-	p.offset_right = offset.x + size.x
-	p.offset_bottom = offset.y + size.y
+	p.offset_left = off.x
+	p.offset_top = off.y
+	p.offset_right = off.x + size.x
+	p.offset_bottom = off.y + size.y
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
 	return p
@@ -163,12 +163,12 @@ func _build_top_right() -> void:
 	minimap.name = "Minimap"
 	minimap.world = world
 	minimap.custom_minimum_size = Vector2(150, 150)
-	minimap.anchor_left = 1.0
-	minimap.anchor_right = 1.0
-	minimap.offset_left = -170
+	minimap.anchor_left = 0.5
+	minimap.anchor_right = 0.5
+	minimap.offset_left = -85
 	minimap.offset_top = 12
-	minimap.offset_right = -20
-	minimap.offset_bottom = 162
+	minimap.offset_right = 85
+	minimap.offset_bottom = 182
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(minimap)
 
@@ -374,7 +374,7 @@ func set_prompt(text: String) -> void:
 
 func set_driving(driving: bool) -> void:
 	if _drive_panel != null:
-		_drive_panel.visible = true
+		_drive_panel.visible = driving
 
 
 func show_toast(text: String) -> void:
