@@ -237,12 +237,14 @@ func _process(delta: float) -> void:
 			toast.emit("Job failed: out of time")
 			return
 
-	var target = current_target()
+	var target: Variant = current_target()
 	if target == null:
 		return
 	var t: Vector3 = target
 	var dist := Vector2(player.global_position.x - t.x, player.global_position.z - t.z).length()
-	var speed := player.linear_velocity.length() if player is RigidBody3D else 2.0
+	var speed := 2.0
+	if player is RigidBody3D:
+		speed = (player as RigidBody3D).linear_velocity.length()
 	if dist < ARRIVE_DIST and speed < ARRIVE_SPEED:
 		_advance_stage()
 

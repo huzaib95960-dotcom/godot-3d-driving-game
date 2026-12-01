@@ -166,7 +166,7 @@ func _build_settings() -> void:
 	panel.add_child(_settings_box)
 
 
-func _slider(label_text: String, value: float, max_v: float, cb: Callable) -> VBoxContainer:
+func _slider(label_text: String, value: float, min_v: float, max_v: float, cb: Callable) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	var l := Label.new()
 	l.text = "%s: %.2f" % [label_text, value]
@@ -174,7 +174,7 @@ func _slider(label_text: String, value: float, max_v: float, cb: Callable) -> VB
 	l.add_theme_color_override("font_color", Color(0.9, 0.93, 0.95))
 	box.add_child(l)
 	var s := HSlider.new()
-	s.min_value = 0.05 if label_text != "Volume" else 0.0
+	s.min_value = min_v
 	s.max_value = max_v
 	s.step = 0.05
 	s.value = value

@@ -45,29 +45,29 @@ func _ground(p: Vector3) -> float:
 func _add_box_instance(group: String, pos: Vector3, size: Vector3, yaw: float, color: Color) -> void:
 	if not _group_data.has(group):
 		_group_data[group] = {"mesh": "box", "items": []}
-	var basis := Basis(Vector3.UP, yaw).scaled(size)
-	_group_data[group].items.append({"t": Transform3D(basis, pos), "c": color})
+	var xf := Basis(Vector3.UP, yaw).scaled(size)
+	_group_data[group].items.append({"t": Transform3D(xf, pos), "c": color})
 
 
 func _add_prism_instance(group: String, pos: Vector3, size: Vector3, yaw: float, color: Color) -> void:
 	if not _group_data.has(group):
 		_group_data[group] = {"mesh": "prism", "items": []}
-	var basis := Basis(Vector3.UP, yaw).scaled(size)
-	_group_data[group].items.append({"t": Transform3D(basis, pos), "c": color})
+	var xf := Basis(Vector3.UP, yaw).scaled(size)
+	_group_data[group].items.append({"t": Transform3D(xf, pos), "c": color})
 
 
 func _add_cyl_instance(group: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	if not _group_data.has(group):
 		_group_data[group] = {"mesh": "cyl", "items": []}
-	var basis := Basis().scaled(size)
-	_group_data[group].items.append({"t": Transform3D(basis, pos), "c": color})
+	var xf := Basis().scaled(size)
+	_group_data[group].items.append({"t": Transform3D(xf, pos), "c": color})
 
 
 func _add_sphere_instance(group: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	if not _group_data.has(group):
 		_group_data[group] = {"mesh": "sphere", "items": []}
-	var basis := Basis().scaled(size)
-	_group_data[group].items.append({"t": Transform3D(basis, pos), "c": color})
+	var xf := Basis().scaled(size)
+	_group_data[group].items.append({"t": Transform3D(xf, pos), "c": color})
 
 
 func _add_collision(pos: Vector3, size: Vector3, yaw: float = 0.0) -> void:
@@ -138,7 +138,7 @@ func _place_along_road(from: Vector2, to: Vector2, offset: float, spacing: float
 		var base := a.lerp(b, t)
 		for sgn in [1.0, -1.0]:
 			var lateral := offset + rng.randf_range(0.0, 5.0)
-			var p := base + side * (lateral * sgn)
+			var p: Vector3 = base + side * (lateral * sgn)
 			if road_distance.call(Vector2(p.x, p.z)) < 4.2:
 				continue
 			place_cb.call(p, atan2(dir.x, dir.z) + (0.0 if sgn > 0.0 else PI))
@@ -265,7 +265,7 @@ func _build_trees() -> void:
 		var rd: float = road_distance.call(Vector2(x, z))
 		if rd < 7.0:
 			continue
-		var g := terrain_height.call(x, z)
+		var g: float = terrain_height.call(x, z)
 		if g < 0.1 or g > 26.0:
 			continue
 		var mountain_side := x > 60.0 and z > 60.0
@@ -291,7 +291,7 @@ func _build_rocks() -> void:
 		var z := rng.randf_range(120.0, 680.0)
 		if road_distance.call(Vector2(x, z)) < 6.0:
 			continue
-		var g := terrain_height.call(x, z)
+		var g: float = terrain_height.call(x, z)
 		var s := rng.randf_range(1.0, 3.4)
 		_add_sphere_instance("rocks", Vector3(x, g + s * 0.25, z), Vector3(s, s * 0.7, s * rng.randf_range(0.7, 1.2)), Color(0.48, 0.47, 0.45))
 

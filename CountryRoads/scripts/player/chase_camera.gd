@@ -78,7 +78,9 @@ func _physics_process(delta: float) -> void:
 func _avoid_walls(from: Vector3, desired: Vector3) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(from, desired)
-	query.exclude = [target.get_rid()] if target is CollisionObject3D else []
+	query.exclude = []
+	if target is CollisionObject3D:
+		query.exclude = [(target as CollisionObject3D).get_rid()]
 	var hit := space.intersect_ray(query)
 	if hit.has("position"):
 		var hit_pos: Vector3 = hit.position

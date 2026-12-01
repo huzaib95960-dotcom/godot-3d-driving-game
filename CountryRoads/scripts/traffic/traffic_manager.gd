@@ -55,7 +55,7 @@ func _apply_activity() -> void:
 	for car in _cars:
 		if not is_instance_valid(car):
 			continue
-		var d := car.global_position.distance_to(player.global_position)
+		var d: float = car.global_position.distance_to(player.global_position)
 		car.active = d < ACTIVE_RANGE
 
 
@@ -68,7 +68,7 @@ func _recycle_far_cars() -> void:
 	for car in _cars:
 		if not is_instance_valid(car):
 			continue
-		var d := car.global_position.distance_to(player.global_position)
+		var d: float = car.global_position.distance_to(player.global_position)
 		if d < RECYCLE_RANGE:
 			continue
 		var loop: PackedVector3Array = loops[randi_range(0, loops.size() - 1)]

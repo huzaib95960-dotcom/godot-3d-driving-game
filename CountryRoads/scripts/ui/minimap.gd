@@ -33,7 +33,7 @@ func _draw() -> void:
 			draw_line(_world_to_map(poly[i], center, scale_px), _world_to_map(poly[i + 1], center, scale_px), Color(0.85, 0.85, 0.8), 3.0 if not show_labels else 5.0)
 
 	if world != null and is_instance_valid(world):
-		var target = null
+		var target: Variant = null
 		if world.missions != null:
 			target = world.missions.current_target()
 		if target != null:
