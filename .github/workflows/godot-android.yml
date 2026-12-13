@@ -70,8 +70,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$GODOT_BIN" --headless --editor --path CountryRoads --quit
-          "$GODOT_BIN" --headless --path CountryRoads --script res://tests/smoke_test.gd
+          "$GODOT_BIN" --headless --editor --path CountryRoads --import --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          if grep -E "SCRIPT ERROR|ERROR:" "$RUNNER_TEMP/godot-import.log"; then
+            echo "Godot import/editor reported errors."
+            exit 1
+          fi
+          "$GODOT_BIN" --headless --path CountryRoads --quit-after 120 2>&1 | tee "$RUNNER_TEMP/godot-launch.log"
+          if grep -E "SCRIPT ERROR|ERROR:" "$RUNNER_TEMP/godot-launch.log"; then
+            echo "Main-scene launch reported errors."
+            exit 1
+          fi
+          "$GODOT_BIN" --headless --path CountryRoads --script res://tests/smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/godot-smoke.log"
+          if grep -E "SCRIPT ERROR|ERROR:" "$RUNNER_TEMP/godot-smoke.log"; then
+            echo "Smoke test reported script/resource errors."
+            exit 1
+          fi
 
       - name: Prepare temporary Android debug signing key
         shell: bash
@@ -91,6 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p CountryRoads/build/android
+          sed -i "s|^keystore/debug=\"\"$|keystore/debug=\"$HOME/.android/debug.keystore\"|" CountryRoads/export_presets.cfg
           "$GODOT_BIN" --headless --path CountryRoads --export-debug "Android" CountryRoads/build/android/CountryRoads.apk
           test -s CountryRoads/build/android/CountryRoads.apk
           APKSIGNER="$(find "$ANDROID_HOME/build-tools/34.0.0" -type f -name apksigner | head -n 1)"
