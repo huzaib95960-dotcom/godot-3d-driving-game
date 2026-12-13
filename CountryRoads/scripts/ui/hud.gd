@@ -19,6 +19,7 @@ var _prompt_label: Label
 var _toast_label: Label
 var _toast_tween: Tween
 var _drive_panel: Control
+var _walk_panel: Control
 var _pause_menu: PauseMenu
 var _mission_board: MissionBoard
 var _garage_menu: GarageMenu
@@ -64,6 +65,8 @@ func _process(_delta: float) -> void:
 		_timer_label.visible = false
 	if minimap != null:
 		minimap.queue_redraw()
+	if big_map_minimap != null and big_map_minimap.is_visible_in_tree():
+		big_map_minimap.queue_redraw()
 
 
 func _gear_of(v: VehicleController) -> String:
@@ -213,6 +216,7 @@ func _build_top_right() -> void:
 	big_map.add_child(vbox)
 	vbox.add_child(_label("COUNTRY ROADS - WORLD MAP", 22, Color(1, 0.9, 0.6)))
 	big_map_minimap = Minimap.new()
+	big_map_minimap.world = world
 	big_map_minimap.custom_minimum_size = Vector2(900, 500)
 	big_map_minimap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	big_map_minimap.show_labels = true
@@ -249,6 +253,33 @@ func _build_bottom_controls() -> void:
 	interact.offset_bottom = -176
 	_drive_panel.add_child(interact)
 
+	# On-foot controls are separate from the driving panel so the player can
+	# still walk and re-enter the car on Android touch screens.
+	_walk_panel = Control.new()
+	_walk_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_walk_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_walk_panel.visible = false
+	add_child(_walk_panel)
+
+	var walk_left := _touch_button("◀", Vector2(104, 104), 34, func() -> void: Game.touch.steer = 1.0, func() -> void: Game.touch.steer = 0.0)
+	_walk_place(walk_left, Vector2(24, -130))
+	var walk_right := _touch_button("▶", Vector2(104, 104), 34, func() -> void: Game.touch.steer = -1.0, func() -> void: Game.touch.steer = 0.0)
+	_walk_place(walk_right, Vector2(136, -130))
+	var walk_forward := _touch_button("▲", Vector2(104, 104), 34, func() -> void: Game.touch.throttle = 1.0, func() -> void: Game.touch.throttle = 0.0)
+	_walk_place(walk_forward, Vector2(-230, -130), true)
+	var walk_backward := _touch_button("▼", Vector2(104, 104), 34, func() -> void: Game.touch.brake = 1.0, func() -> void: Game.touch.brake = 0.0)
+	_walk_place(walk_backward, Vector2(-118, -130), true)
+	var walk_interact := _button("INTERACT", Vector2(180, 54), 18, func() -> void: world._do_interact())
+	walk_interact.anchor_left = 0.5
+	walk_interact.anchor_right = 0.5
+	walk_interact.anchor_top = 1.0
+	walk_interact.anchor_bottom = 1.0
+	walk_interact.offset_left = -90
+	walk_interact.offset_right = 90
+	walk_interact.offset_top = -230
+	walk_interact.offset_bottom = -176
+	_walk_panel.add_child(walk_interact)
+
 
 func _steer_place(ctrl: Control, offset: Vector2, right_side := false) -> void:
 	ctrl.anchor_left = 1.0 if right_side else 0.0
@@ -260,6 +291,18 @@ func _steer_place(ctrl: Control, offset: Vector2, right_side := false) -> void:
 	ctrl.offset_top = offset.y
 	ctrl.offset_bottom = offset.y + ctrl.custom_minimum_size.y
 	_drive_panel.add_child(ctrl)
+
+
+func _walk_place(ctrl: Control, offset: Vector2, right_side := false) -> void:
+	ctrl.anchor_left = 1.0 if right_side else 0.0
+	ctrl.anchor_right = 1.0 if right_side else 0.0
+	ctrl.anchor_top = 1.0
+	ctrl.anchor_bottom = 1.0
+	ctrl.offset_left = offset.x
+	ctrl.offset_right = offset.x + ctrl.custom_minimum_size.x
+	ctrl.offset_top = offset.y
+	ctrl.offset_bottom = offset.y + ctrl.custom_minimum_size.y
+	_walk_panel.add_child(ctrl)
 
 
 func _build_center() -> void:
@@ -373,8 +416,11 @@ func set_prompt(text: String) -> void:
 
 
 func set_driving(driving: bool) -> void:
+	Game.reset_touch()
 	if _drive_panel != null:
 		_drive_panel.visible = driving
+	if _walk_panel != null:
+		_walk_panel.visible = not driving
 
 
 func show_toast(text: String) -> void:
@@ -390,6 +436,7 @@ func show_toast(text: String) -> void:
 
 
 func toggle_pause() -> void:
+	Game.reset_touch()
 	_close_all_popups()
 	_pause_menu.visible = not _pause_menu.visible
 	get_tree().paused = _pause_menu.visible
