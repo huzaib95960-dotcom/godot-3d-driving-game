@@ -111,9 +111,8 @@ func _build_ui() -> void:
 
 func _build_settings() -> void:
 	_settings_box = VBoxContainer.new()
-	_settings_box.anchor_left = 0.62
-	_settings_box.anchor_top = 0.42
-	_settings_box.anchor_right = 0.95
+	_settings_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_settings_box.add_theme_constant_override("separation", 8)
 	_settings_box.visible = false
 
@@ -122,6 +121,15 @@ func _build_settings() -> void:
 	sb.set_corner_radius_all(12)
 	sb.set_content_margin_all(16)
 	var panel := PanelContainer.new()
+	panel.anchor_left = 0.58
+	panel.anchor_top = 0.34
+	panel.anchor_right = 0.96
+	panel.anchor_bottom = 0.94
+	panel.offset_left = 0
+	panel.offset_top = 0
+	panel.offset_right = 0
+	panel.offset_bottom = 0
+	panel.custom_minimum_size = Vector2(360, 360)
 	panel.add_theme_stylebox_override("panel", sb)
 	add_child(panel)
 	panel.visible = false
