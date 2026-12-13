@@ -66,3 +66,11 @@
 | APK signature/metadata | NOT RUN |
 | Android install/launch | NOT RUN |
 | Galaxy M15 gameplay/performance | NOT RUN |
+
+## CI investigation update — 2026-12-13
+
+- Run `49121421841` failed during SDK licence acceptance because the `yes` pipeline received SIGPIPE under `pipefail`. Workflow was corrected to handle the expected early pipe close.
+- Run `49121718835` passed SDK installation and Godot installation, but its old validation step showed WAV import/script-load errors and its Android export failed because the debug-keystore path was empty.
+- Workflow revision `2f2565d00e9408813c66142a55929d1c8f228211` now uses an explicit Godot import phase and fails on logged script/resource errors; it also injects the temporary runner-only debug-keystore path before export.
+- Latest run `49122006810`: in progress at Android SDK component installation when this record was written. Import, smoke, main-scene launch and APK export remain unverified on this revision.
+- No APK artifact has been verified or delivered yet.
