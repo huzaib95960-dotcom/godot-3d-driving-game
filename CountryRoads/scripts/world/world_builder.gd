@@ -111,12 +111,14 @@ func get_road_polylines_2d() -> Array:
 
 func get_traffic_loops() -> Array:
 	var loops: Array = []
+	# Each inner loop follows the actual district road grid. The former
+	# rectangles ended at x/z = +/-150, where no matching road exists.
 	var rects := [
 		Rect2(-600, -600, 1200, 1200),
-		Rect2(-600, -600, 450, 250),
-		Rect2(150, -600, 450, 250),
-		Rect2(-600, 150, 450, 450),
-		Rect2(150, 150, 450, 450),
+		Rect2(-600, -600, 250, 250),
+		Rect2(350, -600, 250, 250),
+		Rect2(-600, 350, 250, 250),
+		Rect2(350, 350, 250, 250),
 	]
 	for r in rects:
 		var lane := 1.8
