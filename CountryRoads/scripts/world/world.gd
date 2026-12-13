@@ -138,6 +138,14 @@ func respawn_vehicle(id: String) -> void:
 
 # ------------------------------------------------------------------ runtime
 
+func _notification(what: int) -> void:
+	# Android can suspend the process without a normal close request.
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		Game.reset_touch()
+		Game.save_save()
+		Game.save_settings()
+
+
 func _physics_process(delta: float) -> void:
 	if player_vehicle == null:
 		return
@@ -203,7 +211,9 @@ func _check_zones(active_player: Node3D, _delta: float) -> void:
 
 func _do_interact() -> void:
 	if on_foot:
-		if _near_zone.is_empty() and player_vehicle != null and walker != null:
+		# Re-entry must remain available even when standing inside a garage or
+		# fuel-station interaction radius.
+		if player_vehicle != null and walker != null:
 			var d := walker.global_position.distance_to(player_vehicle.global_position)
 			if d < 4.5:
 				_enter_vehicle()
