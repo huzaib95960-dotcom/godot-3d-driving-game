@@ -279,14 +279,17 @@ func _advance_stage() -> void:
 
 
 func _complete() -> void:
-	var reward := int(active_mission.reward)
-	var title := str(active_mission.title)
-	var mission_id := str(active_mission.id)
+	# Preserve the completed record before _end_mission_common clears the
+	# active mission state. Listeners need the actual job that was completed.
+	var completed_mission: Dictionary = active_mission.duplicate(true)
+	var reward := int(completed_mission.reward)
+	var title := str(completed_mission.title)
+	var mission_id := str(completed_mission.id)
 	_end_mission_common()
 	Game.record_mission(mission_id, reward)
 	Sfx.play("complete", -3.0)
 	Sfx.play("cash", -5.0, 1.1)
-	mission_completed.emit(active_mission, reward)
+	mission_completed.emit(completed_mission, reward)
 	toast.emit("Job complete: %s  +$%d" % [title, reward])
 
 
